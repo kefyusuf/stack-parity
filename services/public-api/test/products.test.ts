@@ -121,7 +121,10 @@ describe("GET /products/:id (B2)", () => {
   });
 });
 
-describe("GET /customers (B2)", () => {
+describe("GET /customers (B2, authorized per #19)", () => {
+  const token = "test-customer-token";
+  const authorized = { headers: { Authorization: `Bearer ${token}` } };
+
   test("returns the shared contract shape with deterministic id ordering", async () => {
     const res = await createApp({
       readProducts: unconfiguredListReader("unused"),
@@ -130,7 +133,8 @@ describe("GET /customers (B2)", () => {
         { id: "c-002", email: "second@stack-parity.test", name: "Second" },
         { id: "c-001", email: "customer-001@stack-parity.test", name: "Sample Customer" },
       ],
-    }).request("/customers");
+      customerReadToken: token,
+    }).request("/customers", authorized);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({
       customers: [
@@ -145,9 +149,53 @@ describe("GET /customers (B2)", () => {
       readProducts: unconfiguredListReader("unused"),
       readProductById: unconfiguredItemReader("unused"),
       readCustomers: async () => [],
-    }).request("/customers");
+      customerReadToken: token,
+    }).request("/customers", authorized);
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ customers: [] });
+  });
+
+  test("returns 401 to anonymous callers without invoking the reader (#19)", async () => {
+    let readerCalls = 0;
+    const res = await createApp({
+      readProducts: unconfiguredListReader("unused"),
+      readProductById: unconfiguredItemReader("unused"),
+      readCustomers: async () => {
+        readerCalls += 1;
+        return [{ id: "c-001", email: "customer-001@stack-parity.test", name: "Sample Customer" }];
+      },
+      customerReadToken: token,
+    }).request("/customers");
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: "unauthorized" });
+    expect(readerCalls).toBe(0);
+  });
+
+  test("returns 401 for a wrong bearer token without invoking the reader (#19)", async () => {
+    let readerCalls = 0;
+    const res = await createApp({
+      readProducts: unconfiguredListReader("unused"),
+      readProductById: unconfiguredItemReader("unused"),
+      readCustomers: async () => {
+        readerCalls += 1;
+        return [];
+      },
+      customerReadToken: token,
+    }).request("/customers", { headers: { Authorization: "Bearer wrong-token" } });
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: "unauthorized" });
+    expect(readerCalls).toBe(0);
+  });
+
+  test("fails closed when no token is configured, even with a presented token (#19)", async () => {
+    const res = await createApp({
+      readProducts: unconfiguredListReader("unused"),
+      readProductById: unconfiguredItemReader("unused"),
+      readCustomers: async () => [],
+      customerReadToken: null,
+    }).request("/customers", authorized);
+    expect(res.status).toBe(401);
+    expect(await res.json()).toEqual({ error: "unauthorized" });
   });
 
   test("returns 503 without echoing reader errors when the read fails", async () => {
@@ -158,7 +206,8 @@ describe("GET /customers (B2)", () => {
         readCustomers: async () => {
           throw new Error(secretError);
         },
-      }).request("/customers"),
+        customerReadToken: token,
+      }).request("/customers", authorized),
     );
     expect(res.status).toBe(503);
     const body = await res.text();

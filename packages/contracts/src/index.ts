@@ -31,7 +31,9 @@ export type ProductReadResponse = {
  * uses the RFC 2606-reserved `.test` TLD. Read-only; ordering is internal
  * (by id) and not a public query surface. No uniqueness constraint exists
  * in B2 (recorded limitation until an order/checkout slice needs one).
- * Changes need a new review.
+ * Access (#19): the endpoint requires an authorized bearer consumer;
+ * anonymous or wrongly-tokened callers receive `401 {"error":"unauthorized"}`
+ * before any read. Changes need a new review.
  */
 export type CustomerReadItem = {
   id: string;

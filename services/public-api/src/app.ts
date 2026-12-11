@@ -1,3 +1,4 @@
+import { createHash, timingSafeEqual } from "node:crypto";
 import { Hono } from "hono";
 import {
   CONTRACT_VERSION,
@@ -24,6 +25,21 @@ function logReadFailure(operation: string, error: unknown): void {
 }
 
 /**
+ * Bearer-token check for the customer read (#19). Fail-closed: without a
+ * configured token nothing is authorized. Comparison hashes both sides
+ * first, so `timingSafeEqual` always sees equal-length digests and the
+ * token length does not leak through timing.
+ */
+function isAuthorizedCustomerRead(authorization: string | undefined, expected: string | null | undefined): boolean {
+  if (!expected) return false;
+  if (!authorization?.startsWith("Bearer ")) return false;
+  const presented = authorization.slice("Bearer ".length);
+  const presentedDigest = createHash("sha256").update(presented).digest();
+  const expectedDigest = createHash("sha256").update(expected).digest();
+  return timingSafeEqual(presentedDigest, expectedDigest);
+}
+
+/**
  * Explicit read dependencies (B1 gate D-B1-02; B2 gate D-B2-01). The
  * Composer-managed entry binds the database-backed readers; the standalone
  * runner fails closed without them. Reader errors are never echoed to the
@@ -33,6 +49,12 @@ export type ReadDependencies = {
   readProducts: ProductReader;
   readProductById: ProductByIdReader;
   readCustomers: CustomerReader;
+  /**
+   * Shared bearer token for `GET /customers` (#19), sourced by the entry
+   * points from the `CUSTOMER_READ_TOKEN` environment variable (never
+   * from Git). Missing/empty means no caller is authorized (fail-closed).
+   */
+  customerReadToken?: string | null;
 };
 
 /**
@@ -84,6 +106,12 @@ export function createApp(deps: ReadDependencies) {
   });
 
   app.get("/customers", async (c) => {
+    // Authorization precedes any database read (#19): anonymous and
+    // unauthorized callers learn nothing about records or availability.
+    if (!isAuthorizedCustomerRead(c.req.header("Authorization"), deps.customerReadToken)) {
+      c.header("WWW-Authenticate", "Bearer");
+      return c.json({ error: "unauthorized" }, 401);
+    }
     try {
       const items = await deps.readCustomers();
       const response: CustomersResponse = {
@@ -103,6 +131,7 @@ const app = createApp({
   readProducts: unconfiguredListReader("product database not configured"),
   readProductById: unconfiguredItemReader("product database not configured"),
   readCustomers: unconfiguredListReader("customer database not configured"),
+  customerReadToken: process.env.CUSTOMER_READ_TOKEN ?? null,
 });
 
 export default app;
