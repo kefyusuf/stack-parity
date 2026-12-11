@@ -1,17 +1,17 @@
 import { createHash, timingSafeEqual } from "node:crypto";
-import { Hono } from "hono";
 import {
   CONTRACT_VERSION,
   type CustomersResponse,
   type HealthResponse,
   type ProductReadResponse,
 } from "@stack-parity/contracts";
+import { Hono } from "hono";
+import { redactForLog } from "./log-safety.ts";
 import type { CustomerReader, ProductByIdReader, ProductReader } from "./product-reader.ts";
 import {
   unconfiguredItemReader,
   unconfiguredListReader,
 } from "./product-reader.ts";
-import { redactForLog } from "./log-safety.ts";
 
 /**
  * Server-side diagnostics for failed reads (#21): the operation and the

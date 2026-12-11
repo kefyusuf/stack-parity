@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { pathToFileURL } from "node:url";
 // Deterministic, idempotent seed for the Product and Customer tables
 // (B1 + B2; D-B1-03 approved mechanism, extended by D-B2-02; atomicity and
 // log hygiene per #22).
@@ -14,7 +15,6 @@
 // - Error output redacts connection strings in both `postgres://` and
 //   `postgresql://` spellings (and the exact DATABASE_URL value, if present).
 import { Client } from "pg";
-import { pathToFileURL } from "node:url";
 
 const PRODUCTS = [{ id: "p-001", name: "Sample Product" }];
 

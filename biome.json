@@ -1,0 +1,22 @@
+{
+  "$schema": "https://biomejs.dev/schemas/2.6.10/schema.json",
+  "formatter": {
+    "enabled": false
+  },
+  "linter": {
+    "enabled": true,
+    "rules": {
+      "preset": "recommended"
+    }
+  },
+  "files": {
+    "includes": [
+      "module.ts",
+      "packages/contracts/src/**",
+      "services/public-api/src/**",
+      "services/public-api/test/**",
+      "services/public-api/scripts/**",
+      "scripts/**"
+    ]
+  }
+}

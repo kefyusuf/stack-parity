@@ -13,10 +13,29 @@ allowBuilds:
 # SPIKE-001: keep Composer 0.29.1 / Alchemy on one Effect RC release.
 # Current pnpm peer resolution otherwise combines @effect/platform-node@rc.115
 # with effect@4.0.3, which breaks Prisma's config evaluation (Cookies.js).
-# This pin set is temporary and must be revisited with any Composer upgrade.
+# This pin set is temporary and must be revisited with any Composer upgrade
+# (see #14 — the 0.42 set drops these pins entirely).
+#
+# Security overrides added by `pnpm audit --fix` (2026-12-11, #16 triage in
+# docs/security/advisory-triage-2026-12-11.md). They force patched versions
+# onto transitive tooling chains (@prisma/dev local emulator, @vercel/nft
+# deploy tracing) that the pinned Composer 0.29.1 otherwise locks to
+# vulnerable releases. Verified at introduction: typecheck/tests/build,
+# nft file tracing, tar loading via node-pre-gyp, and `prisma dev` converge
+# in the Linux dev container. Revisit with #14; the one remaining moderate
+# (@hono/node-server >=2.1.3) would need a major-force override onto the
+# dev emulator and is dispositioned, not forced.
 overrides:
   effect: 4.0.0-rc.115
   '@effect/platform-node-shared': 4.0.0-rc.115
   '@effect/sql-d1': 4.0.0-rc.115
   '@effect/sql-sqlite-do': 4.0.0-rc.115
   '@effect/vitest': 4.0.0-rc.115
+  '@hono/node-server@<1.19.18': ^1.19.18
+  glob@<=14.0.5: ^14.0.6
+  hono@<4.13.16: ^4.13.16
+  lodash@>=4.0.0 <=4.17.23: ^4.18.1
+  minimatch@>=7.0.0 <11.0.1: ^11.0.1
+  minimatch@>=7.4.0 <=11.0.7: ^11.0.8
+  tar@<8.0.2: ^8.0.2
+  valibot@<=1.4.1: ^1.4.2
