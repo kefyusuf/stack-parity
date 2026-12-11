@@ -16,9 +16,11 @@ Each requires a milestone with acceptance criteria before implementation.
 
 The owner set a hard red line: **Next.js will not be used, and no Vercel-developed stack or structure is acceptable** ("kırmızı çizgi nextjs olmayacak; vercel geliştirmesi hiçbir yapı kullanmak istemiyorum"). The original bootstrap brief listed a Next.js storefront as design intent only; that intent is now rejected. Future UI-stack proposals must document the absence of Vercel coupling assumptions before gating.
 
-## Current promotion sequence (owner preference, 2026-10-29)
+**Tooling clarification (2026-12-11, owner decision, issue #23):** the exclusion also covers Vercel-developed *development tooling*. Turborepo was removed from the root build/check scripts (replaced by pnpm recursive scripts and CI), so no Vercel-developed tool remains in the toolchain. Any future dev-tool proposal with Vercel provenance needs the same explicit owner decision before adoption.
 
-1. **B2 candidate:** read-path deepening on the existing Hono service (`GET /products/:id`, Customer read model) — smallest careful step; consolidates the contract + data patterns any later UI stack will consume. Proposed in `docs/milestones/B2-read-deepening-gate.md`.
+## Current promotion sequence (owner preference, 2026-10-29; reconciled 2026-12-11)
+
+1. **B2 read-path deepening — units 1–2 DONE (PR #9); unit 3 pending:** `GET /products/:id` + Customer read model on the existing Hono service are merged; persistence proof and cloud re-verification on a new disposable stage still require the owner's explicit GO (fresh service token). Gate: `docs/milestones/B2-read-deepening-gate.md`; baseline reconciliation in issue #25.
 2. Astro marketing/docs — second stack, content-focused, low contract coupling.
 3. NestJS business workflows — largest scope; requires Customer/Order modeling decisions.
 
