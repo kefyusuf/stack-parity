@@ -11,9 +11,9 @@
     "build": "pnpm -r run --if-present build",
     "check": "pnpm typecheck && pnpm test",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "pnpm --filter @stack-parity/public-api test",
+    "test": "pnpm --filter @stack-parity/public-api test && bun test scripts/",
     "compute:dev": "prisma dev module.ts",
-    "compute:deploy": "prisma deploy module.ts --stage spike-001"
+    "compute:deploy": "node scripts/deploy.mjs"
   },
   "dependencies": {
     "@prisma/composer": "0.29.1",
