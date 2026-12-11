@@ -17,3 +17,12 @@ updates:
         update-types:
           - "minor"
           - "patch"
+    # Coordinated toolchain only (#14): Composer, the ORM client and the
+    # Prisma CLI must move together. Grouped Dependabot updates broke the
+    # service build (missing `contractFromJson` export, PR #15), so these
+    # packages are upgraded manually as one verified set until #14 lands.
+    ignore:
+      - dependency-name: "@prisma/composer"
+      - dependency-name: "@prisma/composer-prisma-cloud"
+      - dependency-name: "@prisma/orm-postgres"
+      - dependency-name: "prisma"
