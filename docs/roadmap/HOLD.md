@@ -20,7 +20,7 @@ The owner set a hard red line: **Next.js will not be used, and no Vercel-develop
 
 ## Current promotion sequence (owner preference, 2026-10-29; reconciled 2026-12-11)
 
-1. **B2 read-path deepening — units 1–2 DONE (PR #9); unit 3 pending:** `GET /products/:id` + Customer read model on the existing Hono service are merged; persistence proof and cloud re-verification on a new disposable stage still require the owner's explicit GO (fresh service token). Gate: `docs/milestones/B2-read-deepening-gate.md`; baseline reconciliation in issue #25.
+1. **B2 read-path deepening — DONE:** `GET /products/:id` + Customer read model merged (PR #9); cloud re-verification passed 2026-12-11 on the disposable `b2-read-deepening` environment and was torn down (`docs/milestones/B2-cloud-stage-evidence-2026-12-11.md`). Gate: `docs/milestones/B2-read-deepening-gate.md`; baseline reconciliation in issue #25.
 2. Astro marketing/docs — second stack, content-focused, low contract coupling.
 3. NestJS business workflows — largest scope; requires Customer/Order modeling decisions.
 
