@@ -40,8 +40,18 @@ const readCustomers: CustomerReader = async () => {
   return items;
 };
 
+// Customer reads require the bearer token from the environment (#19).
+// Provisioning the secret is an operator step per environment; it never
+// enters Git. Unset means fail-closed (every caller gets 401).
+const customerReadToken = process.env.CUSTOMER_READ_TOKEN ?? null;
+if (!customerReadToken) {
+  console.error(
+    "[public-api] CUSTOMER_READ_TOKEN is not set; GET /customers will answer 401 to every caller",
+  );
+}
+
 Bun.serve({
   port,
   hostname: "0.0.0.0",
-  fetch: createApp({ readProducts, readProductById, readCustomers }).fetch,
+  fetch: createApp({ readProducts, readProductById, readCustomers, customerReadToken }).fetch,
 });
