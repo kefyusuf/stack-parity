@@ -68,3 +68,63 @@ deployments, or cleanups are authorized by this record. `spike-001`
 remains untouched. Collection reads remain bounded to fixture-scale
 datasets (seed: 1 product / 1 customer; local proofs ≤ 3 products)
 until a pagination contract is separately approved (#20).
+
+## Addendum (2026-12-11, #14 step 1A on the upgrade branch)
+
+The official hash-rewrite procedure has now been applied **on the
+`upgrade/composer-orm-14` branch only** (PR #33), following the
+rc.25→rc.26 upgrade step taken together with rc.27/rc.28
+(`skills/prisma-8/upgrading/app/upgrades/8.0.0-rc.25-to-8.0.0-rc.26`):
+`stored-files-format-version` script, then `contract-hash-inputs`
+script (each once, project folder `services/public-api`), then
+`prisma contract emit`. rc.27→rc.28 requires no changes. The planned
+`migration.ts` was **not** re-run after the rewrite, per the procedure.
+
+Hash mapping (old → new): storage
+`1df0823… → ca7d333867f83c2a657e07fee926c4e0e3f896b40eeb144344036ee59235555b`
+(the same value the rc.28 emitter produces for the unchanged authored
+contract); migrationHash `a60a592c… → fa842e4a…`; `ops.json` is
+byte-identical (operations unchanged — the rewrite is format/hash-only).
+`prisma migration check` passes; graph is now `∅ → ca7d333…` (3 ops)
+with `@contract == ca7d333…`. New artifact digests on that branch
+(full SHA-256): contract.json
+`7761b85b6ebc71bc358ae6950e0374ea73e6840d1f47baf9088fdab99a74d14f`,
+contract.d.ts
+`1445f0bf90f904113fb2a45354e2296594d6ff2050cf72afa08fcf0d73adfea3`,
+migration.json
+`8b1314813d8ce74020c303932ac9af3357c221ec67a3d8942ea27749918d4f87`,
+migration.ts
+`f253b4472903cd997103b10d0dd8a1850af8f47073aee4ed333753595602f62c`,
+snapshot contract.json
+`924e8a6b9602360c708de3aed8842c7b8cf1db3dfc12527df6c66ea2487d74be`,
+snapshot contract.d.ts
+`20792d1b18bac9b89ff85c43ab5e0699050caf0d9a74ed5800a35de5946403d5`.
+The authored `contract.prisma` is unchanged.
+
+Disposable-database proofs on the rewritten tree (local Docker
+Postgres 17 + Linux dev container; nothing persistent touched):
+
+- Fresh empty DB: `prisma db migrate --to @contract` applied the init
+  (3 ops) and signed `ca7d333…`; repeat run reports
+  `Already up to date`; `prisma db verify` matches (signature + schema).
+- Incompatible DB (Product with a wrong column): migrate stops with
+  `MIGRATION.SCHEMA_VERIFY_FAILED` — "The failed apply changed
+  nothing"; no partial DDL (Customer table absent afterwards).
+- Atomic seed + serverless keyed lookup exercised against the
+  migration-created DB (known id → row, unknown → `null`).
+- `prisma dev --detach --fresh` (Linux container) converges through
+  the Composer deploy lowering (`database.migration: Applied 1
+  migration(s)`); e2e over HTTP: health 200 frozen, products list,
+  keyed detail 200, unknown 404, customers anon/wrong-token 401.
+  Authorized customer read could not be proven through the local
+  emulator — Composer injects service env explicitly and neither shell
+  env nor a local `.env` reaches the service — so the cloud runbook
+  (step 1B) must provision `CUSTOMER_READ_TOKEN` as service env; the
+  authorized path itself is covered by seam/conformance tests.
+
+Updated classification for the rewritten tree: fresh-DB replay
+`∅ → @contract` is tooling-proven locally. Databases created under
+rc.17 (notably `spike-001`) remain on the old format, untouched; an
+in-place sign+migrate adoption of a populated rc.17 database is still
+**not** demonstrated and remains gated. This addendum changes no
+main-branch state until PR #33 merges.
