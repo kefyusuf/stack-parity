@@ -10,27 +10,21 @@ allowBuilds:
   esbuild: true
   workerd: true
 
-# SPIKE-001: keep Composer 0.29.1 / Alchemy on one Effect RC release.
-# Current pnpm peer resolution otherwise combines @effect/platform-node@rc.115
-# with effect@4.0.3, which breaks Prisma's config evaluation (Cookies.js).
-# This pin set is temporary and must be revisited with any Composer upgrade
-# (see #14 — the 0.42 set drops these pins entirely).
+# Effect pins from the Composer 0.29.1 era are gone with the coordinated
+# 0.42 upgrade (#14): the aligned Effect 4.2.1 set resolves cleanly and
+# config evaluation passes without overrides.
 #
 # Security overrides added by `pnpm audit --fix` (2026-12-11, #16 triage in
 # docs/security/advisory-triage-2026-12-11.md). They force patched versions
 # onto transitive tooling chains (@prisma/dev local emulator, @vercel/nft
-# deploy tracing) that the pinned Composer 0.29.1 otherwise locks to
-# vulnerable releases. Verified at introduction: typecheck/tests/build,
-# nft file tracing, tar loading via node-pre-gyp, and `prisma dev` converge
-# in the Linux dev container. Revisit with #14; the one remaining moderate
-# (@hono/node-server >=2.1.3) would need a major-force override onto the
-# dev emulator and is dispositioned, not forced.
+# deploy tracing). Verified at introduction on the 0.29.1 tree and
+# re-verified on the 0.42 tree (#14): typecheck/tests/build, nft file
+# tracing, tar loading via node-pre-gyp, and `prisma dev` converge in the
+# Linux dev container. The one remaining moderate (@hono/node-server
+# >=2.1.3) would need a major-force override onto the dev emulator and is
+# dispositioned, not forced. Drop each override once the vendor chain
+# resolves a patched version on its own.
 overrides:
-  effect: 4.0.0-rc.115
-  '@effect/platform-node-shared': 4.0.0-rc.115
-  '@effect/sql-d1': 4.0.0-rc.115
-  '@effect/sql-sqlite-do': 4.0.0-rc.115
-  '@effect/vitest': 4.0.0-rc.115
   '@hono/node-server@<1.19.18': ^1.19.18
   glob@<=14.0.5: ^14.0.6
   hono@<4.13.16: ^4.13.16

@@ -13,21 +13,21 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "biome ci",
     "test": "pnpm --filter @stack-parity/public-api test && bun test scripts/",
-    "compute:dev": "prisma dev module.ts",
-    "compute:deploy": "node scripts/deploy.mjs"
+    "compute:dev": "prisma dev",
+    "compute:deploy": "prisma deploy --environment spike-001"
   },
   "dependencies": {
-    "@prisma/composer": "0.29.1",
-    "@prisma/composer-prisma-cloud": "0.29.1",
-    "@prisma/orm-postgres": "8.0.0-rc.17",
+    "@prisma/composer": "0.42.0",
+    "@prisma/composer-prisma-cloud": "0.42.0",
+    "@prisma/orm-postgres": "8.0.0-rc.28",
     "pg": "8.23.1"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.10",
-    "@effect/platform-bun": "4.0.0-rc.115",
-    "@effect/platform-node": "4.0.0-rc.115",
+    "@effect/platform-bun": "4.2.1",
+    "@effect/platform-node": "4.2.1",
     "@types/bun": "1.4.5",
-    "prisma": "8.0.0-rc.22",
+    "prisma": "8.0.0-rc.42",
     "typescript": "7.0.2"
   }
 }

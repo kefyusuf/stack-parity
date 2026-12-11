@@ -14,6 +14,10 @@ export default module("stack-parity", ({ provision }) => {
       name: "database",
       contract: appContract,
       config: "./services/public-api/prisma.config.ts",
+      // Composer 0.42 requires an explicit target ref. "@contract" keeps
+      // the pre-upgrade behavior: every deploy migrates the database to
+      // the contract this commit emits (see #14 / #27 migration contract).
+      targetRef: "@contract",
     }),
     { id: "database" },
   );
