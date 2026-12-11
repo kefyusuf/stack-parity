@@ -1,0 +1,43 @@
+import { describe, expect, test } from "bun:test";
+import { registerProcessHandlers } from "../src/process-handlers.ts";
+
+const secret = "postgres://user:s3cret@db.internal:5432/app";
+
+function fakeDeps() {
+  const handlers = new Map<string, (arg: never) => void>();
+  const logs: string[] = [];
+  const exits: number[] = [];
+  registerProcessHandlers({
+    on: (event, handler) => {
+      handlers.set(event, handler);
+    },
+    exit: (code) => {
+      exits.push(code);
+    },
+    log: (...args) => {
+      logs.push(args.map(String).join(" "));
+    },
+  });
+  return { handlers, logs, exits };
+}
+
+describe("registerProcessHandlers (#21)", () => {
+  test("unhandled rejection is logged redacted and does not exit", () => {
+    const { handlers, logs, exits } = fakeDeps();
+    handlers.get("unhandledRejection")!(new Error(`connection reset: ${secret}`) as never);
+    expect(logs.join("\n")).toContain("unhandled rejection");
+    expect(logs.join("\n")).toContain("Error:");
+    expect(logs.join("\n")).not.toContain("s3cret");
+    expect(logs.join("\n")).not.toContain("db.internal");
+    expect(exits).toEqual([]);
+  });
+
+  test("uncaught exception is logged redacted and exits with code 1", () => {
+    const { handlers, logs, exits } = fakeDeps();
+    handlers.get("uncaughtException")!(new Error(`boom: ${secret}`) as never);
+    expect(logs.join("\n")).toContain("uncaught exception");
+    expect(logs.join("\n")).not.toContain("s3cret");
+    expect(logs.join("\n")).not.toContain("db.internal");
+    expect(exits).toEqual([1]);
+  });
+});

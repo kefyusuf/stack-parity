@@ -1,22 +1,15 @@
 import type { CustomerReadItem, ProductReadItem } from "@stack-parity/contracts";
 import { createApp } from "./app.ts";
 import type { CustomerReader, ProductByIdReader, ProductReader } from "./product-reader.ts";
+import { registerProcessHandlers } from "./process-handlers.ts";
 import service from "./service.ts";
 
 // Composer-managed entrypoint: the compute binding injects the database
 // URL and typed client at hydrate (no-globals) — nothing here reads a
-// connection string. Guard the process so idle-connection drops from
-// Prisma Postgres are logged instead of crashing into a restart loop
-// (B1 runtime probe lesson).
-process.on("unhandledRejection", (reason) => {
-  console.error(
-    "[public-api] unhandled rejection:",
-    reason instanceof Error ? reason.message : reason,
-  );
-});
-process.on("uncaughtException", (err) => {
-  console.error("[public-api] uncaught exception:", err.message);
-});
+// connection string. Process-level failures are narrowed per #21 (see
+// process-handlers.ts): stray driver rejections are logged, uncaught
+// exceptions exit for a clean supervisor restart.
+registerProcessHandlers();
 
 const { db } = await service.load();
 const port = service.port();

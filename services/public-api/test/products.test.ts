@@ -1,4 +1,4 @@
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 import type { ProductReadItem } from "@stack-parity/contracts";
 import { createApp } from "../src/app.ts";
 import {
@@ -12,6 +12,17 @@ import {
  * separately, against a real disposable Postgres.
  */
 const secretError = "connection refused: postgres://user:secret@db.internal:5432/app";
+
+/** Captures console.error lines emitted while `fn` runs (#21 diagnostics). */
+async function captureErrorLog<T>(fn: () => Promise<T> | T): Promise<{ result: T; logged: string }> {
+  const spy = spyOn(console, "error").mockImplementation(() => {});
+  try {
+    const result = await fn();
+    return { result, logged: spy.mock.calls.flat().map(String).join(" ") };
+  } finally {
+    spy.mockRestore();
+  }
+}
 
 describe("GET /products", () => {
   test("returns the shared contract shape with deterministic id ordering", async () => {
@@ -44,18 +55,26 @@ describe("GET /products", () => {
   });
 
   test("returns 503 without echoing reader errors when the read fails", async () => {
-    const res = await createApp({
-      readProducts: async () => {
-        throw new Error(secretError);
-      },
-      readProductById: unconfiguredItemReader("unused"),
-      readCustomers: unconfiguredListReader("unused"),
-    }).request("/products");
+    const { result: res, logged } = await captureErrorLog(() =>
+      createApp({
+        readProducts: async () => {
+          throw new Error(secretError);
+        },
+        readProductById: unconfiguredItemReader("unused"),
+        readCustomers: unconfiguredListReader("unused"),
+      }).request("/products"),
+    );
     expect(res.status).toBe(503);
     const body = await res.text();
     expect(body).not.toContain("postgres://");
     expect(body).not.toContain("secret");
     expect(body).not.toContain("connection refused");
+    // #21: the failure is diagnosable server-side, redacted.
+    expect(logged).toContain("readProducts");
+    expect(logged).toContain("connection refused");
+    expect(logged).not.toContain("postgres://user");
+    expect(logged).not.toContain("secret");
+    expect(logged).not.toContain("db.internal");
   });
 });
 
@@ -82,18 +101,23 @@ describe("GET /products/:id (B2)", () => {
   });
 
   test("returns 503 — not 404 — when the detail read itself fails", async () => {
-    const res = await createApp({
-      readProducts: unconfiguredListReader("unused"),
-      readProductById: async () => {
-        throw new Error(secretError);
-      },
-      readCustomers: unconfiguredListReader("unused"),
-    }).request("/products/p-001");
+    const { result: res, logged } = await captureErrorLog(() =>
+      createApp({
+        readProducts: unconfiguredListReader("unused"),
+        readProductById: async () => {
+          throw new Error(secretError);
+        },
+        readCustomers: unconfiguredListReader("unused"),
+      }).request("/products/p-001"),
+    );
     expect(res.status).toBe(503);
     const body = await res.text();
     expect(body).not.toContain("postgres://");
     expect(body).not.toContain("secret");
     expect(body).not.toContain("connection refused");
+    expect(logged).toContain("readProductById");
+    expect(logged).not.toContain("secret");
+    expect(logged).not.toContain("db.internal");
   });
 });
 
@@ -127,18 +151,23 @@ describe("GET /customers (B2)", () => {
   });
 
   test("returns 503 without echoing reader errors when the read fails", async () => {
-    const res = await createApp({
-      readProducts: unconfiguredListReader("unused"),
-      readProductById: unconfiguredItemReader("unused"),
-      readCustomers: async () => {
-        throw new Error(secretError);
-      },
-    }).request("/customers");
+    const { result: res, logged } = await captureErrorLog(() =>
+      createApp({
+        readProducts: unconfiguredListReader("unused"),
+        readProductById: unconfiguredItemReader("unused"),
+        readCustomers: async () => {
+          throw new Error(secretError);
+        },
+      }).request("/customers"),
+    );
     expect(res.status).toBe(503);
     const body = await res.text();
     expect(body).not.toContain("postgres://");
     expect(body).not.toContain("secret");
     expect(body).not.toContain("connection refused");
+    expect(logged).toContain("readCustomers");
+    expect(logged).not.toContain("secret");
+    expect(logged).not.toContain("db.internal");
   });
 });
 
