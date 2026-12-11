@@ -1,7 +1,7 @@
 import type { CustomerReadItem, ProductReadItem } from "@stack-parity/contracts";
 import { createApp } from "./app.ts";
-import type { CustomerReader, ProductByIdReader, ProductReader } from "./product-reader.ts";
 import { registerProcessHandlers } from "./process-handlers.ts";
+import type { CustomerReader, ProductByIdReader, ProductReader } from "./product-reader.ts";
 import service from "./service.ts";
 
 // Composer-managed entrypoint: the compute binding injects the database

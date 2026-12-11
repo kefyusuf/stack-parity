@@ -11,6 +11,7 @@
     "build": "pnpm -r run --if-present build",
     "check": "pnpm typecheck && pnpm test",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "biome ci",
     "test": "pnpm --filter @stack-parity/public-api test && bun test scripts/",
     "compute:dev": "prisma dev module.ts",
     "compute:deploy": "node scripts/deploy.mjs"
@@ -22,6 +23,7 @@
     "pg": "8.23.1"
   },
   "devDependencies": {
+    "@biomejs/biome": "2.6.10",
     "@effect/platform-bun": "4.0.0-rc.115",
     "@effect/platform-node": "4.0.0-rc.115",
     "@types/bun": "1.4.5",
