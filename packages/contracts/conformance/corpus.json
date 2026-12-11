@@ -1,0 +1,118 @@
+{
+  "corpusVersion": 1,
+  "description": "Framework-neutral HTTP behavior corpus for the four current read endpoints of @stack-parity/public-api (#26). Wire-contract identity is this file's corpusVersion plus the case expectations below. It is distinct from the frozen /health contractVersion value \"spike-001\" and from the Prisma ORM data-contract storageHash.",
+  "fixtures": {
+    "customerToken": "conformance-token",
+    "products": [
+      { "id": "p-001", "name": "Sample Product" },
+      { "id": "p-002", "name": "Second Product" }
+    ],
+    "customers": [
+      { "id": "c-001", "email": "customer-001@stack-parity.test", "name": "Sample Customer" },
+      { "id": "c-002", "email": "second@stack-parity.test", "name": "Second Customer" }
+    ]
+  },
+  "identifierBoundary": "Ids are opaque strings. The conformance set uses ASCII fixture ids matching [a-z0-9][a-z0-9-]*. Collection ordering is ascending id by UTF-16 code-unit comparison (the current implementation's `<` on strings). Path segments are percent-decoded by the framework before reader lookup; consumers must percent-encode ids containing reserved characters. No id-format validation exists: any non-matching id is product-not-found (404).",
+  "cases": [
+    {
+      "id": "health/liveness-ok",
+      "given": { "fail": null },
+      "request": { "method": "GET", "path": "/health" },
+      "expect": { "status": 200, "body": { "status": "ok", "contractVersion": "spike-001" } }
+    },
+    {
+      "id": "health/liveness-with-database-down",
+      "given": { "fail": "products" },
+      "request": { "method": "GET", "path": "/health" },
+      "expect": { "status": 200, "body": { "status": "ok", "contractVersion": "spike-001" } }
+    },
+    {
+      "id": "products/list-ordered-by-id",
+      "given": { "fail": null, "productsOrder": ["p-002", "p-001"] },
+      "request": { "method": "GET", "path": "/products" },
+      "expect": {
+        "status": 200,
+        "body": {
+          "products": [
+            { "id": "p-001", "name": "Sample Product" },
+            { "id": "p-002", "name": "Second Product" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "products/list-empty",
+      "given": { "fail": null, "products": [] },
+      "request": { "method": "GET", "path": "/products" },
+      "expect": { "status": 200, "body": { "products": [] } }
+    },
+    {
+      "id": "products/list-database-unavailable",
+      "given": { "fail": "products" },
+      "request": { "method": "GET", "path": "/products" },
+      "expect": { "status": 503, "body": { "error": "product read unavailable" } }
+    },
+    {
+      "id": "products/detail-known-id",
+      "given": { "fail": null },
+      "request": { "method": "GET", "path": "/products/p-001" },
+      "expect": { "status": 200, "body": { "id": "p-001", "name": "Sample Product" } }
+    },
+    {
+      "id": "products/detail-unknown-id",
+      "given": { "fail": null },
+      "request": { "method": "GET", "path": "/products/does-not-exist" },
+      "expect": { "status": 404, "body": { "error": "product not found" } }
+    },
+    {
+      "id": "products/detail-database-unavailable",
+      "given": { "fail": "productById" },
+      "request": { "method": "GET", "path": "/products/p-001" },
+      "expect": { "status": 503, "body": { "error": "product read unavailable" } }
+    },
+    {
+      "id": "customers/authorized-list-ordered-by-id",
+      "given": { "fail": null, "customersOrder": ["c-002", "c-001"] },
+      "request": {
+        "method": "GET",
+        "path": "/customers",
+        "headers": { "Authorization": "Bearer conformance-token" }
+      },
+      "expect": {
+        "status": 200,
+        "body": {
+          "customers": [
+            { "id": "c-001", "email": "customer-001@stack-parity.test", "name": "Sample Customer" },
+            { "id": "c-002", "email": "second@stack-parity.test", "name": "Second Customer" }
+          ]
+        }
+      }
+    },
+    {
+      "id": "customers/anonymous-unauthorized",
+      "given": { "fail": null },
+      "request": { "method": "GET", "path": "/customers" },
+      "expect": { "status": 401, "body": { "error": "unauthorized" } }
+    },
+    {
+      "id": "customers/wrong-token-unauthorized",
+      "given": { "fail": null },
+      "request": {
+        "method": "GET",
+        "path": "/customers",
+        "headers": { "Authorization": "Bearer wrong-token" }
+      },
+      "expect": { "status": 401, "body": { "error": "unauthorized" } }
+    },
+    {
+      "id": "customers/authorized-database-unavailable",
+      "given": { "fail": "customers" },
+      "request": {
+        "method": "GET",
+        "path": "/customers",
+        "headers": { "Authorization": "Bearer conformance-token" }
+      },
+      "expect": { "status": 503, "body": { "error": "customer read unavailable" } }
+    }
+  ]
+}
