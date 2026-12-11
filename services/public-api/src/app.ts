@@ -10,6 +10,18 @@ import {
   unconfiguredItemReader,
   unconfiguredListReader,
 } from "./product-reader.ts";
+import { redactForLog } from "./log-safety.ts";
+
+/**
+ * Server-side diagnostics for failed reads (#21): the operation and the
+ * error identity are logged (connection strings redacted); the client
+ * only ever sees the fixed 503 body. Never log row contents here.
+ */
+function logReadFailure(operation: string, error: unknown): void {
+  const detail =
+    error instanceof Error ? `${error.name}: ${error.message}` : String(error);
+  console.error(`[public-api] ${operation} failed: ${redactForLog(detail)}`);
+}
 
 /**
  * Explicit read dependencies (B1 gate D-B1-02; B2 gate D-B2-01). The
@@ -33,6 +45,10 @@ export type ReadDependencies = {
 export function createApp(deps: ReadDependencies) {
   const app = new Hono();
 
+  // Liveness only (#21): 200 while the process runs, regardless of
+  // database availability. Readiness is observable via the read routes
+  // answering 503 (see process-handlers.ts); the frozen health body
+  // deliberately does not change.
   app.get("/health", (c) => {
     const response: HealthResponse = {
       status: "ok",
@@ -48,7 +64,8 @@ export function createApp(deps: ReadDependencies) {
         products: [...items].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
       };
       return c.json(response);
-    } catch {
+    } catch (error) {
+      logReadFailure("readProducts", error);
       return c.json({ error: "product read unavailable" }, 503);
     }
   });
@@ -60,7 +77,8 @@ export function createApp(deps: ReadDependencies) {
         return c.json({ error: "product not found" }, 404);
       }
       return c.json(product);
-    } catch {
+    } catch (error) {
+      logReadFailure("readProductById", error);
       return c.json({ error: "product read unavailable" }, 503);
     }
   });
@@ -72,7 +90,8 @@ export function createApp(deps: ReadDependencies) {
         customers: [...items].sort((a, b) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0)),
       };
       return c.json(response);
-    } catch {
+    } catch (error) {
+      logReadFailure("readCustomers", error);
       return c.json({ error: "customer read unavailable" }, 503);
     }
   });
