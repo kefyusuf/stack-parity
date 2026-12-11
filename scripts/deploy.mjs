@@ -5,8 +5,8 @@
 //        node scripts/deploy.mjs --stage <stage-name> [--dry-run]
 //
 // The ordinary entry point NEVER deploys without an explicit stage, and it
-// refuses the protected `spike-001` stage (the live SPIKE-001 stage stays
-// untouched; the B2 cumulative migration also assumes an empty database).
+// refuses the reserved `spike-001` name (environment retired 2026-12-11;
+// the B2 cumulative migration also assumes an empty database).
 // A real deployment still requires the separate per-milestone cloud
 // approval (B1-AC-06 pattern) — this guard only enforces target selection
 // before any cloud action can start. `--dry-run` prints the command that

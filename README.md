@@ -5,7 +5,7 @@
 StackParity is an open-source, production-shaped reference project exploring how distinct TypeScript stacks can coexist within one product through stable contracts and independently verifiable deployment boundaries.
 
 > **Status (2026-12-11): B1 and B2 both closed, including cloud verification.**
-> B1 (`GET /products`) passed its cloud acceptance on an isolated, torn-down stage (2026-10-29, [stage evidence](docs/milestones/B1-ac06-stage-evidence-20261029.md)). B2 read-path deepening (`GET /products/:id`, authorized `GET /customers`) merged via PR #9 and passed cloud re-verification on the disposable `b2-read-deepening` environment on 2026-12-11 ([stage evidence](docs/milestones/B2-cloud-stage-evidence-2026-12-11.md)), including the coordinated Composer/ORM upgrade (#14) and migration hash-rewrite (#27). The live `spike-001` stage remains untouched (retirement is a separate owner decision). Baseline reconciliation: issue #25.
+> B1 (`GET /products`) passed its cloud acceptance on an isolated, torn-down stage (2026-10-29, [stage evidence](docs/milestones/B1-ac06-stage-evidence-20261029.md)). B2 read-path deepening (`GET /products/:id`, authorized `GET /customers`) merged via PR #9 and passed cloud re-verification on the disposable `b2-read-deepening` environment on 2026-12-11 ([stage evidence](docs/milestones/B2-cloud-stage-evidence-2026-12-11.md)), including the coordinated Composer/ORM upgrade (#14) and migration hash-rewrite (#27). The `spike-001` environment was retired on 2026-12-11 ([evidence](docs/milestones/spike001-retirement-evidence-2026-12-11.md)); its name stays reserved by the deploy guard. Baseline reconciliation: issue #25.
 
 ## Current service surface
 
@@ -20,7 +20,7 @@ One deployable (`services/public-api`, Hono) behind the shared `@stack-parity/co
 
 - Without a database the standalone runner fails closed: read endpoints answer `401` (customers, unauthenticated) or `503` — never fabricated data.
 - Fixture data is synthetic only (RFC 2606 `.test` emails). Real customer data requires a separate owner policy decision before loading (#19).
-- The B2 migration is a **cumulative fresh-init** artifact for empty databases only; it must not be deployed onto the existing `spike-001` database (#27). Deployments go through the guarded entry point: `pnpm compute:deploy -- --stage <disposable-stage>` (missing stage and `spike-001` are refused, #18).
+- The B2 migration is a **cumulative fresh-init** artifact for empty databases only; it must not be deployed onto the retired `spike-001` environment (#27). Deployments go through the guarded entry point: `pnpm compute:deploy -- --stage <disposable-stage>` (missing stage and the reserved `spike-001` name are refused, #18).
 - Deterministic seed against a disposable database: `DATABASE_URL=<connection string> pnpm --filter @stack-parity/public-api seed` (atomic; counts-only output; connection string stays outside Git — see `.env.example`).
 
 ## Quality gates
