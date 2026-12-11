@@ -13,7 +13,7 @@ services:
       - sh
       - -ec
       - |
-        if [ ! -f node_modules/.modules.yaml ] || [ ! -x node_modules/.bin/turbo ] || [ ! -d services/public-api/node_modules/hono ]; then
+        if [ ! -f node_modules/.modules.yaml ] || ! command -v bun >/dev/null 2>&1 || [ ! -d services/public-api/node_modules/hono ]; then
           echo "Dependencies are not installed. Run: docker compose run --rm dev pnpm install --reporter=append-only"
           exit 1
         fi
