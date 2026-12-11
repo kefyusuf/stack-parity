@@ -4,8 +4,8 @@
 
 StackParity is an open-source, production-shaped reference project exploring how distinct TypeScript stacks can coexist within one product through stable contracts and independently verifiable deployment boundaries.
 
-> **Status (2026-12-11): B1 closed; B2 read slice merged, cloud verification pending.**
-> B1 (`GET /products`) passed its cloud acceptance on an isolated, torn-down stage (2026-10-29, [stage evidence](docs/milestones/B1-ac06-stage-evidence-20261029.md)). B2 units 1–2 merged via PR #9: `GET /products/:id` and the authorized `GET /customers` read. B2 unit 3 (persistence proof + cloud re-verification on a **new disposable stage**) still needs an explicit owner GO and a fresh service token; the live `spike-001` stage remains untouched. Current baseline and open gates are reconciled in issue #25.
+> **Status (2026-12-11): B1 and B2 both closed, including cloud verification.**
+> B1 (`GET /products`) passed its cloud acceptance on an isolated, torn-down stage (2026-10-29, [stage evidence](docs/milestones/B1-ac06-stage-evidence-20261029.md)). B2 read-path deepening (`GET /products/:id`, authorized `GET /customers`) merged via PR #9 and passed cloud re-verification on the disposable `b2-read-deepening` environment on 2026-12-11 ([stage evidence](docs/milestones/B2-cloud-stage-evidence-2026-12-11.md)), including the coordinated Composer/ORM upgrade (#14) and migration hash-rewrite (#27). The live `spike-001` stage remains untouched (retirement is a separate owner decision). Baseline reconciliation: issue #25.
 
 ## Current service surface
 
