@@ -1,5 +1,7 @@
 # StackParity Bootstrap Brief v0.1
 
+> **HISTORICAL RECORD (marked 2026-12-11, issue #25):** this brief describes the B0-era intent at its revision. Later decisions supersede parts of it — notably the Next.js storefront intent (REJECTED 2026-10-29, see `docs/roadmap/HOLD.md`). Current baseline: `AGENTS.md` ("Current gate") and `README.md`. The text below is preserved unedited for traceability.
+
 **Status:** B0 FROZEN · **Active ticket:** #1 · **Purpose:** establish scope and a narrow deployment feasibility gate.
 
 ## Project thesis

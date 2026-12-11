@@ -1,6 +1,7 @@
 # B2 Definition Gate — Read-Path Deepening (Product detail + Customer)
 
 - **Status: B2-D CLOSED (2026-10-29) — decisions made by owner delegation ("sektör standartlarında karar ver") and recorded below; B2-I awaits separate authorization.**
+- **Reconciliation note (2026-12-11, issue #25):** B2-I units 1–2 subsequently merged (PR #9) under a separate authorization; unit 3 (persistence proof + cloud re-verification on a new disposable stage) remains pending an explicit owner GO. The frozen shapes below are the implemented ones (bare detail resource per D-B2-01 — the wrapped shape in Issue #8's original proposal was superseded by this gate). Later enforcement: `GET /customers` requires bearer authorization (#19).
 - **Basis:** B1 closed with all acceptance criteria PASS (2026-10-29); this is the first promotion from [HOLD](../roadmap/HOLD.md) per its policy and the owner's stated sequence (deepen data → Astro → NestJS; **Next.js/Vercel rejected**).
 - **Change type:** planning and acceptance boundary only; no runtime changes in this PR.
 
